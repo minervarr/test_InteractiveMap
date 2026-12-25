@@ -1,28 +1,28 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# test_InteractiveMap: every test and probe of InteractiveMap. The program lives in a SIBLING repository
-# (src_InteractiveMap); the documentation in another (doc_InteractiveMap). Its engines (src_VkCanvasLbLaw,
-# src_VulkanFontEngine) are siblings of src_InteractiveMap. Nothing is nested.
+# test-interactive-map: every test and probe of InteractiveMap. The program lives in a SIBLING repository
+# (src-interactive-map); the documentation in another (doc-interactive-map). Its engines (src-vulkan-canvas-engine,
+# src-vulkan-font-engine) are siblings of src-interactive-map. Nothing is nested.
 #
-#   cmake -S test_InteractiveMap -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+#   cmake -S test-interactive-map -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 #   cmake --build build && ctest --test-dir build --output-on-failure
 #
 # The GPU probes skip themselves (exit 77) when headless Vulkan is unavailable.
 cmake_minimum_required(VERSION 3.22)
 project(interactivemap_tests LANGUAGES C CXX)
 
-set(INTERACTIVEMAP_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_InteractiveMap" CACHE PATH
-    "Path of the program repository (src_InteractiveMap)")
-set(INTERACTIVEMAP_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_InteractiveMap" CACHE PATH
-    "Path of the documentation repository (doc_InteractiveMap); informational only, no test reads it")
+set(INTERACTIVEMAP_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src-interactive-map" CACHE PATH
+    "Path of the program repository (src-interactive-map)")
+set(INTERACTIVEMAP_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc-interactive-map" CACHE PATH
+    "Path of the documentation repository (doc-interactive-map); informational only, no test reads it")
 get_filename_component(INTERACTIVEMAP_SRC_DIR "${INTERACTIVEMAP_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 if(NOT EXISTS "${INTERACTIVEMAP_SRC_DIR}/CMakeLists.txt" OR NOT EXISTS "${INTERACTIVEMAP_SRC_DIR}/src/app.cc")
   message(FATAL_ERROR
-    "test_InteractiveMap: the program (src_InteractiveMap) was not found at '${INTERACTIVEMAP_SRC_DIR}'.\n"
-    "Place src_InteractiveMap next to test_InteractiveMap, or pass -DINTERACTIVEMAP_SRC_DIR=/path/to/src_InteractiveMap.")
+    "test-interactive-map: the program (src-interactive-map) was not found at '${INTERACTIVEMAP_SRC_DIR}'.\n"
+    "Place src-interactive-map next to test-interactive-map, or pass -DINTERACTIVEMAP_SRC_DIR=/path/to/src-interactive-map.")
 endif()
 
 # The whole program (interactive_map, interactive_core, shaders, assets). Its sibling engines are found from
-# src_InteractiveMap (../src_VkCanvasLbLaw, ../src_VulkanFontEngine); -DVK_CANVAS_DIR= etc. override.
+# src-interactive-map (../src-vulkan-canvas-engine, ../src-vulkan-font-engine); -DVK_CANVAS_DIR= etc. override.
 add_subdirectory("${INTERACTIVEMAP_SRC_DIR}" interactivemap_src)
 
 set(_T "${CMAKE_CURRENT_SOURCE_DIR}")
