@@ -1,0 +1,47 @@
+# Maintainer: minervarr
+# Builds from the local source tree (two folders above this file). src-vulkan-canvas-engine and
+# src-vulkan-font-engine are the SIBLING repositories next to the app folder (one copy of each).
+# Nothing is downloaded.
+pkgname=equal-earth-atlas
+pkgver=1.0
+pkgrel=1
+pkgdesc='Native world map in the Equal Earth projection: click a country, compare 29 indicators'
+arch=('x86_64')
+license=('AGPL3')
+depends=('vulkan-icd-loader' 'wayland' 'libxkbcommon')
+makedepends=('cmake' 'ninja' 'vulkan-headers' 'shader-slang' 'wayland-protocols')
+options=('!strip')
+
+build() {
+  local root
+  root="$(realpath "$startdir/../..")"
+  cmake -S "$root" -B "$srcdir/build" -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DVK_CANVAS_DIR="$(dirname "$root")/src-vulkan-canvas-engine" -DFONT_ENGINE_DIR="$(dirname "$root")/src-vulkan-font-engine"
+  cmake --build "$srcdir/build" --target interactive_map
+}
+
+package() {
+  # The app finds its shaders, fonts and data next to its own executable.
+  local app="$pkgdir/usr/lib/$pkgname"
+  install -Dm755 "$srcdir/build/interactive_map" "$app/interactive_map"
+  cp -r "$srcdir/build/assets" "$app/assets"
+  install -d "$pkgdir/usr/bin"
+  ln -s "/usr/lib/$pkgname/interactive_map" "$pkgdir/usr/bin/equal-earth-atlas"
+
+  install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/$pkgname.desktop" <<DESKTOP
+[Desktop Entry]
+Type=Application
+Name=Equal Earth Atlas
+Comment=World map with country indicators
+Exec=equal-earth-atlas
+Terminal=false
+Categories=Education;Geography;
+DESKTOP
+
+  # README.md and PROVENANCE.md live in doc-interactive-map and are no longer installed from here.
+  local root
+  root="$(realpath "$startdir/../..")"
+  install -Dm644 "$root/assets/fonts/Inter-LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/Inter-LICENSE.txt"
+  install -Dm644 "$root/DATA-LICENSES.txt" "$pkgdir/usr/share/licenses/$pkgname/DATA-LICENSES.txt"
+}
