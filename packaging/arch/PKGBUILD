@@ -1,6 +1,6 @@
 # Maintainer: minervarr
-# Builds from the local source tree (two folders above this file). src-vulkan-canvas-engine and
-# src-vulkan-font-engine are the SIBLING repositories next to the app folder (one copy of each).
+# Builds from the local source tree (two folders above this file). src_VkCanvasLbLaw and
+# src_VulkanFontEngine are the SIBLING repositories next to the app folder (one copy of each).
 # Nothing is downloaded.
 pkgname=equal-earth-atlas
 pkgver=1.0
@@ -17,7 +17,7 @@ build() {
   root="$(realpath "$startdir/../..")"
   cmake -S "$root" -B "$srcdir/build" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
-    -DVK_CANVAS_DIR="$(dirname "$root")/src-vulkan-canvas-engine" -DFONT_ENGINE_DIR="$(dirname "$root")/src-vulkan-font-engine"
+    -DVK_CANVAS_DIR="$(dirname "$root")/src_VkCanvasLbLaw" -DFONT_ENGINE_DIR="$(dirname "$root")/src_VulkanFontEngine"
   cmake --build "$srcdir/build" --target interactive_map
 }
 
@@ -39,7 +39,7 @@ Terminal=false
 Categories=Education;Geography;
 DESKTOP
 
-  # README.md and PROVENANCE.md live in doc-interactive-map and are no longer installed from here.
+  # README.md and PROVENANCE.md live in doc_InteractiveMap and are no longer installed from here.
   local root
   root="$(realpath "$startdir/../..")"
   install -Dm644 "$root/assets/fonts/Inter-LICENSE.txt" "$pkgdir/usr/share/licenses/$pkgname/Inter-LICENSE.txt"
